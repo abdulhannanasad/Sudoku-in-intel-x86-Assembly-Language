@@ -1,0 +1,2570 @@
+[org 0x0100]
+
+jmp start
+; ----------------------------------------------------------
+line:db '===========================================',0
+m1:db 'Welcome to Sudoku!',0
+m2:db 'Sharpen your mind and get ready to solve the puzzle!',0
+m3:db 'Here s a quick reminder of the rules:',0
+m4:db '-> Fill the grid so that every row,column,and 3x3 box contains the digits 1-9.',0
+m5:db '-> No number can repeat within any row,column,or 3x3 box.',0
+m6:db 'Are you ready for the challenge?',0
+m7:db 'Press any key to begin the game.',0
+
+
+
+a1:	dw  0,2,0,0,0,4,3,0,0
+a2:	dw	9,0,0,0,2,0,0,0,8
+a3:	dw	0,0,0,6,0,9,0,5,0
+a4:	dw	0,0,0,0,0,0,0,0,1
+a5:	dw	0,7,2,5,0,3,6,8,0
+a6:	dw  6,0,0,0,0,0,0,0,0
+a7:	dw	0,8,0,2,0,5,0,0,0
+a8:	dw	1,0,0,0,9,0,0,0,3
+a9:	dw	0,0,9,8,0,0,0,6,0
+Solutiona: dw 8,2,7,1,5,4,3,9,6,9,6,5,3,2,7,1,4,8,3,4,1,6,8,9,1,5,2,5,9,3,4,6,8,2,7,1,4,7,2,5,1,3,6,8,9,6,1,8,9,7,2,4,3,5,7,8,6,2,3,5,9,1,4,1,5,4,7,9,6,8,2,3,2,3,9,8,4,1,5,6,7
+
+
+oldarr1:dw  0,0,0,0,0,0,0,0,0
+oldarr2:dw  0,0,0,0,0,0,0,0,0
+oldarr3:dw  0,0,0,0,0,0,0,0,0
+oldarr4:dw  0,0,0,0,0,0,0,0,0
+oldarr5:dw  0,0,0,0,0,0,0,0,0
+oldarr6:dw  0,0,0,0,0,0,0,0,0
+oldarr7:dw  0,0,0,0,0,0,0,0,0
+oldarr8:dw  0,0,0,0,0,0,0,0,0
+oldarr9:dw  0,0,0,0,0,0,0,0,0
+
+
+OldScoreCard: dw 0,0,0,0,0,0,0,0,0
+OldScoreCount: db 0
+OldMistake: db 0
+
+
+
+NotesArr: times 81*9 dw 0
+OldNotesArr:times 81*9 dw 0
+
+box1: dw 1142,0,1154,18,1166,36,1782,54,1794,72,1806,90,2422,108,2434,126,2446,144
+box2: dw 1178,162,1190,180,1202,198,1818,216,1830,234,1842,252,2458,270,2470,288,2482,306
+box3: dw 1214,324,1226,342,1238,360,1854,378,1866,396,1878,414,2494,432,2506,450,2518,468
+box4: dw 3062,486,3074,504,3086,522,3702,540,3714,558,3726,576,342,594,354,612,366,630       
+box5: dw 3098,648,3110,666,3122,684,3738,702,3750,720,3762,738,378,756,390,774,402,792
+box6: dw 3134,810,3146,828,3158,846,3774,864,3786,882,3798,900,414,918,426,936,438,954
+box7: dw 982,972,994,990,1006,1008,1622,1026,1634,1044,1646,1062,2262,1080,2274,1098,2286,1116
+box8: dw 1018,1134,1030,1152,1042,1170,1658,1188,1670,1206,1682,1224,2298,1242,2310,1260,2322,1278
+box9: dw 1054,1296,1066,1314,1078,1332,1694,1350,1706,1368,1718,1386,2334,1404,2346,1422,2358,1440
+
+
+
+check_for_notes: dw 594,612,630,756,774,792,918,936,954,972,990,1008,1026,1044,1062,1080,1098,1116,1134,1152,1170,1188,1206,1224,1242,1260,1278,1296,1314,1332,1350,1368,1386,1404,1422,1440
+
+
+arr: dw a1
+
+Solution: dw Solutiona
+size: dw 9
+nums: dw 1,2,3,4,5,6,7,8,9
+numCounter: dw 0,0,0,0,0,0,0,0,0 
+game_run_flag:db 1
+colon: db ':'
+T: db'TIMER: 00:00'
+Mistakes_Counter: db 3
+Score: db 'SCORE:'
+Score_Counter: db 0,0,0
+scrolling_flag:db 0   ; 0 means up, 1 means down screen
+Resultflag:db 0,0,0,0
+  
+
+; ===========================================================                                               
+; Screen for Win
+N1:db '1 2 3',0
+N2:db '4 5 6',0
+N3:db '7 8 9',0
+Length: dw 3
+x_axis: dw 11
+y_axis: dw 1       
+ 
+color:  db 00001100b
+
+m1_end: db 'Congratulations, You Won!', 0
+m2_end: db 'Well done! You successfully solved the Sudoku puzzle!', 0
+m3_end: db 'Every row, column, and 3x3 box is perfectly filled.', 0
+m4_end: db 'Ready for another challenge?', 0
+m5_end: db 'Press any key to play again.', 0
+
+
+; =======================================================
+;Screen for Loss
+mistake_msg: db 'Total Mistakes: 03', 0
+m1_end1: db 'Game Over! You ran out of chances.', 0
+m2_end1: db 'Better luck next time! Keep practicing.', 0
+m3_end1: db 'Sudoku is tough, but dont give up!', 0
+m4_end1: db 'Every mistake teaches a valuable lesson.', 0
+m5_end1: db 'Press any key to try again.', 0
+
+
+N:db 'SUDOKU', 0   
+
+
+
+tickcount: dw 0
+seconds: dw 0       
+minutes: dw 0       
+oldisr: dd 0        
+
+
+L: db'Mistakes: ',0
+
+; ================================================================
+print_small_boxes:
+	        push bp
+	        mov bp,sp
+		    push ax
+			push bx
+			push cx
+			push dx 
+			push si
+			push di
+			
+			xor si,si
+			xor di,di
+			mov bx,[bp+6]
+			mov di,[bp+4]
+			mov si,di
+			mov ax, 0
+			mov ax,0xb800
+			mov es,ax
+			
+			xor cx, cx
+			mov cx,9
+			
+			l1_for_printing_small_boxes:
+			
+			   mov ax, 0
+			   mov ax,[NotesArr+bx]
+			 
+			    cmp ax,31h
+			    jne next_position_check_for_notes_1
+				mov di,si
+				;[1][1]
+		     	sub di,164 
+				mov ah,0x73
+	            mov word[es:di],ax
+			    jmp next_iteration_for_note_print
+				
+				; =================================================
+				
+				next_position_check_for_notes_1:
+				cmp ax,32h
+				jne next_position_check_for_notes_2
+				mov di,si
+				;[1][2]
+				sub di,160
+				mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				
+				; ====================================================
+				
+				next_position_check_for_notes_2:
+				cmp ax,33h
+				jne next_position_check_for_notes_3
+				mov di,si
+				;[1][3]
+				sub di,160
+				add di,4
+				mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				  
+				; ===============================================
+				
+				next_position_check_for_notes_3:
+				cmp ax,34h
+				jne next_position_check_for_notes_4
+				mov di,si
+				;[2][1]
+				sub di,4                   
+		     	mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				
+				
+				; ===============================================
+				next_position_check_for_notes_4:
+				cmp ax,35h
+				jne next_position_check_for_notes_5
+				mov di,si       
+				;[2][2]
+				mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				
+				; ==============================================
+				
+				next_position_check_for_notes_5:
+				cmp ax,36h
+				jne next_position_check_for_notes_6
+				mov di,si
+				;[2][3]
+				add di,4                     
+			    mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				
+				
+				; =============================================
+				next_position_check_for_notes_6:
+				cmp ax,37h
+				jne next_position_check_for_notes_7
+				mov di,si
+				add di,160 
+				;[3][1]
+				sub di,4	          
+				mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				
+				
+				next_position_check_for_notes_7:
+				cmp ax,38h
+				jne next_position_check_for_notes_8
+				mov di,si
+				add di,160   
+				;[3][2]
+			    mov ah,0x73
+	            mov word[es:di],ax
+				jmp next_iteration_for_note_print
+				
+				; =========================================
+				next_position_check_for_notes_8:
+				cmp ax,39h
+				mov di,si
+				add di,164                     
+			    mov ah,0x73
+	            mov word[es:di],ax
+			  
+				
+			 ; =============================================
+		
+		  next_iteration_for_note_print:
+		
+			add di,4
+			add bx,2
+			dec cx
+			jnz l1_for_printing_small_boxes
+			
+			
+			pop di
+			pop si
+			pop dx
+			pop cx
+			pop bx
+			pop ax
+			pop bp
+			ret 4
+			
+
+;==================================================
+
+
+clrNotes:
+            push bp
+	        mov bp,sp
+		    push ax
+			push bx
+			push cx
+			push dx 
+			push si
+			push di
+				 
+			xor ax,ax
+			mov ax,0xb800
+			mov es,ax
+			 
+			mov si,[bp+4]	
+			add si,2
+				
+			mov ax,0x7020
+			
+			;[1][1]
+			mov di,si
+		    sub di,164 
+	        mov word[es:di],ax
+			 
+			;[1][2]
+			mov di,si
+			sub di,160
+			mov word[es:di],ax
+			 
+			;[1][3]
+			mov di,si
+			sub di,160
+			add di,4
+			mov word[es:di],ax
+			
+			;[2][1]
+			mov di,si
+			sub di,4
+			mov word[es:di],ax
+		
+			;[2][2]
+			mov di,si          
+			mov word[es:di],ax
+			
+			
+			;[2][3]
+			mov di,si
+			add di,4                     
+			mov word[es:di],ax
+			 
+			;[3][1]
+			 mov di,si
+			add di,160 
+			  sub di,4	          
+			mov word[es:di],ax
+			
+			;[3][2]
+			mov di,si
+			add di,160                     
+			mov word[es:di],ax
+			
+			
+			;[3][3]
+			mov di,si
+			add di,164                     
+			mov word[es:di],ax
+			 
+			  
+			pop di
+			pop si
+			pop dx
+			pop cx
+			pop bx
+			pop ax
+			pop bp
+			ret 2
+
+Print_Notes:
+            push bp
+		    push ax
+			push bx
+			push cx
+			push dx 
+			push si
+			push di
+
+            xor cx,cx
+			mov cl,81
+		    mov di,0
+			
+		    l1_for_print_notes:
+			xor bx,bx
+		
+		    mov bx,[box1+di+2]
+			 mov ch,36
+			 xor si,si
+			check_for_incrementing:
+			cmp bx,[check_for_notes+si]
+			je increment_by_4000
+			
+			add si,2
+			dec ch
+			jnz check_for_incrementing
+			
+			
+			jmp dont_increment
+			increment_by_4000:
+			  
+			push bx
+			mov bx,[box1+di]
+			add bx,4000
+		    push bx
+			jmp next_iteration_for_note_printing_after_skip
+	    
+			
+			dont_increment:
+		    push bx
+		    mov bx,[box1+di]
+		   	push bx
+			next_iteration_for_note_printing_after_skip:
+			call print_small_boxes
+	
+	     	add di,4
+	        dec cl
+		    jnz l1_for_print_notes
+			 
+
+
+            pop di
+			pop si
+			pop dx
+			pop cx
+			pop bx
+			pop ax
+			pop bp
+            ret
+			
+;=======================================================
+	
+	Fill_Array:
+	push ax
+	push bx
+	push cx
+	push dx
+	push si
+	push di
+	push bp
+	mov si,0 
+	mov di,0  
+	mov bx,0 
+	xor cx,cx
+	l1:
+		mov ax,[nums+si]
+		xor cx,cx
+			mov di,0
+		l2:
+			mov bp,[arr]
+			cmp ax,[bp+di]
+			jne dont_add
+			inc cx
+			dont_add:
+			add di,2
+			cmp di,162
+			jne l2
+		
+		mov ax,9
+		sub ax,cx
+		mov [numCounter+bx],ax
+		add bx,2
+		add si,2
+		cmp si,18
+		jne l1
+			
+	pop bp
+	pop di
+	pop si
+	pop dx
+	pop cx
+	pop bx
+	pop ax
+	ret
+	
+;============================================================
+
+Sound:
+	pusha
+	push es
+	push ds
+	    ; Step 1: Set up PIT to generate the desired frequency
+		mov al, 0xFF        ; Set mode 3 (square wave generator) for channel 2
+		out 0x43, al        ; Send control word to PIT control port
+
+		; Calculate the divisor for the desired frequency
+		; 1193180 / 700 Hz ≈ 1704
+		mov ax, 1600        ; Divisor for 700 Hz
+		out 0x42, al        ; Send low byte to PIT channel 2
+		mov al, ah
+		out 0x42, al        ; Send high byte to PIT channel 2
+
+		; Step 2: Enable the speaker
+		in al, 0x61         ; Read current state of PPI port
+		or al, 0x03         ; Set bits 0 and 1 to enable the speaker
+		out 0x61, al        ; Write back to PPI port
+
+		mov cx, 0xFFFF      ; Outer delay loop
+	delay_l1:
+		push cx             ; Save outer loop counter
+		mov cx, 0x20     ; Inner delay loop
+	delay_l2:
+		loop delay_l2    ; Wait a bit
+		pop cx              ; Restore outer loop counter
+		loop delay_l1
+
+		; Step 4: Disable the speaker
+		in al, 0x61         ; Read current state of PPI port
+		and al, 0xFC        ; Clear bits 0 and 1 to disable the speaker
+		out 0x61, al        ; Write back to PPI port
+	pop ds
+	pop es
+	popa
+	ret
+	
+; ==============================================================================
+	
+Column_Completion_Flag:
+	push bp
+	mov bp,sp
+	pusha
+	mov si,[bp+4] ; bx
+	mov bx,[arr]
+	add bx,[bp+4]
+	mov di, bx ; saving offset
+	
+	l1_for_column_completion:
+		cmp word[bx],0
+		je terminate_column_completion
+		add bx,18
+		add si,18
+		cmp si,144
+		jb l1_for_column_completion
+	
+	mov bx,di 
+	mov si,[bp+4]
+	
+	l2_for_column_completion:
+	
+		cmp word[bx],0
+		je terminate_column_completion
+		sub bx,18
+		sub si,18
+		cmp si,0
+		jge l2_for_column_completion
+	
+	mov word[bp+6],1
+	
+	terminate_column_completion:
+	popa
+	pop bp
+	ret 2
+	
+	;============================================================
+Row_Completion_Flag:
+	push bp
+	mov bp,sp
+	pusha
+	mov al,[bp+4]
+	mov bl,18
+	div bl
+	
+	mov di,[bp+4]
+	xor cx,cx
+	mov cl,ah
+	sub di,cx
+	mov bx,[arr]
+	add bx,di ; row start in bx
+	mov cx,9
+	
+	l1_for_row_completion:
+		cmp word[bx],0
+		je terminate_row_completion
+		add bx,2
+		loop l1_for_row_completion
+	
+	mov word[bp+6],1		
+	
+	terminate_row_completion:
+	popa
+	pop bp
+	ret 2
+	
+	; ============================================================
+
+Save_Current_State:
+		pusha
+		push es
+		push ds
+		
+		mov bx,[arr]
+		mov di,oldarr1
+		mov cx,81
+		 
+		Save_Current_Array_State:
+		mov ax,[bx]
+		mov [di],ax
+		add bx,2
+		add di,2
+		loop Save_Current_Array_State
+		
+		; updating score card
+		mov bx,numCounter
+		mov cx,9
+		mov di,OldScoreCard
+		
+		Loop_for_saving_Score_Card:
+		mov ax,[bx]
+		mov [di],ax
+		add di,2
+		add bx,2
+		loop Loop_for_saving_Score_Card
+		
+		; for Mistake
+		xor ax,ax
+		mov al,[Mistakes_Counter]
+		mov [OldMistake],al
+
+		xor ax,ax
+		mov al,[Score_Counter]
+		mov [OldScoreCount],al
+		
+		xor ax,ax
+		mov cx,729
+		mov bx,NotesArr
+		mov di,OldNotesArr
+		
+		Save_Current_Notes_Array:
+		mov ax,[bx]
+		mov [di],ax
+		add di,2
+		add bx,2
+		loop Save_Current_Notes_Array
+		
+		pop ds
+		pop es
+		popa
+		ret
+
+; ==================================================================
+Cursor:
+	push bp
+	mov bp,sp	
+	push ax
+	push bx
+	push cx
+	push dx 
+	push di
+	mov ax,0xB800
+	mov es,ax
+	mov ah,0xF0
+	mov al,'|'
+	;mov word[es:si],0x7420  ; clearing previous pointer position
+	mov di,[bp+4]
+	mov [es:di],ax
+	pop di
+	pop dx
+	pop cx
+	pop bx
+	pop ax
+	pop bp
+	ret 2
+	
+	Move_Cursor:
+	push bp
+	mov bp,sp
+	push ax
+	push cx
+	push dx 
+	push di
+	mov cl,[bp+4] ;for getting data
+
+	cmp cl, 'w' ; upwards movement
+	jne check_for_s
+	cmp byte[scrolling_flag],1
+	je invalid_down_move_terminate
+	cmp si,1780
+	jl invalid_move_terminate
+	jmp skip_invalid_down_move_terminate
+	invalid_down_move_terminate:
+	cmp si ,460
+	jl invalid_move_terminate
+	skip_invalid_down_move_terminate:
+	mov di,si
+	sub bx,18 ; prev row
+	sub si,640
+	jmp jump_forward
+
+	check_for_s:
+	cmp cl,'s'
+	jne check_for_a
+	cmp bx,90 ; di on last
+	jl skip_check
+	
+	cmp byte[scrolling_flag],1
+	jne skip_check
+	cmp si ,2260
+	jge invalid_move_terminate
+	
+	skip_check:
+	cmp si,3700
+	jge invalid_move_terminate
+	mov di,si
+	add si,640
+	add bx,18 ; next row 
+	Jmp jump_forward
+
+	check_for_a:
+	cmp cl,'a'
+	jne check_for_d
+	
+	xor ax, ax
+	mov ax,si
+	xor dx,dx
+	mov cx,160
+	div cx
+	cmp dx,20
+	jle invalid_move_terminate
+	mov di,si
+	sub bx,2
+	sub si,12
+	Jmp jump_forward
+
+	check_for_d:
+	cmp cl,'d'
+	jne invalid_move_terminate
+	xor ax, ax
+	mov ax,si
+	xor dx,dx
+	mov cx,160
+	div cx
+	cmp dx,116
+	jge invalid_move_terminate
+	mov di,si
+	add bx,2
+	add si,12
+	
+	jump_forward:
+
+	XOR AX,AX
+	mov ax,0xb800
+	mov es,ax
+	xor dx,dx
+	mov dh,0xF0
+
+	mov dl,'|'
+
+	mov word[es:di],0x7420
+	mov [es:si],dx
+	
+	invalid_move_terminate: 
+	pop di
+	pop dx
+	pop cx
+	pop ax
+	pop bp
+	ret 2
+	
+	; =======================================================
+	clrCursor:
+	push ax
+	push es
+	mov ax,0xb800
+	mov es,ax
+	
+	mov word[es:si],0x7420
+	pop es
+	pop ax
+	ret
+	
+	
+	;========================================================
+				
+Get_Old_Screen:
+		push ax
+		push cx
+		push dx
+		push di
+		push es
+		push ds
+		push bx
+		push si
+		 mov bx,oldarr1
+		 mov di,[arr]
+		 mov cx,81
+		 
+		 Save_Current_Array_State_2:
+		 mov ax,[bx]
+		 mov [di],ax
+		 add bx,2
+		 add di,2
+		 loop Save_Current_Array_State_2
+		 
+		 ; scorecard
+		 mov bx,OldScoreCard
+		 mov cx,9
+		 mov di,Score_Counter
+		 Loop_for_saving_Score_Card_2:
+		 mov ax,[bx]
+		 mov [di],ax
+		 add di,2
+		 add bx,2
+		 loop Loop_for_saving_Score_Card_2
+		
+		;Mistake 
+		xor ax,ax
+		mov al,[OldMistake]
+		mov [Mistakes_Counter],al
+
+		xor ax,ax
+		mov al,[OldScoreCount]
+		mov [Score_Counter],al
+		
+		; notes
+		xor ax,ax
+		mov cx,729
+		mov bx,OldNotesArr
+		mov di,NotesArr
+	
+	Get_Old_Notes_Array:
+	
+		mov ax,[bx]
+		mov [di],ax
+		add di,2
+		add bx,2
+		loop Get_Old_Notes_Array
+		
+	call GameScreen
+	call clrCursor
+		cmp byte[scrolling_flag],1
+		jne Bail_Out
+		push word 340
+		call Cursor
+		mov bx,90
+		mov si,340
+		jmp Terminate_Get_Old_Screen
+		
+	Bail_Out:
+		push word 1140
+		call Cursor
+		mov si,1140
+		mov bx,0
+	
+	Terminate_Get_Old_Screen:
+		pop si
+		pop bx
+		pop ds
+		pop es
+		pop di
+		pop dx
+		pop cx
+		pop ax
+		ret
+
+; ==============================================================
+Timer_Print:
+    push bp
+    mov bp, sp
+    push es
+    push ax
+    push bx
+    push cx
+    push dx
+    push di
+	
+    mov ax, 0xb800
+    mov es, ax        
+    mov ax, [bp+4]   
+    mov bx, 10         
+    xor dx, dx
+    div bx            
+	mov ah,0x70
+    add al, 0x30      
+    mov [es:di], ax  
+    add di, 2        
+    mov ax, dx        
+    add al, 0x30
+	mov ah,0x70
+    mov [es:di], ax   
+	
+terminate__timer_printing:
+    pop di
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    pop es
+    pop bp
+    ret 2
+
+timer_with_minutes:
+    push ax
+    push bx
+    push di
+    push bx
+	push cx
+	
+	push 66
+	push 4
+	push 0x71
+	push 7
+	push T
+	call PrintWord
+
+    inc word [cs:tickcount]
+    mov ax, [cs:tickcount]
+    cmp ax, 18      
+    jl sec_skip
+    sub ax, 18         
+    mov [cs:tickcount], ax
+    inc word [cs:seconds] 
+    mov ax, [cs:seconds]
+    cmp ax, 60         
+    jl sec_skip
+    sub ax, 60         
+    mov [cs:seconds], ax
+    inc word [cs:minutes] 
+
+sec_skip:
+   	mov di,788
+    push word [cs:minutes]
+    call Timer_Print
+	mov di,794
+    push word [cs:seconds]
+    call Timer_Print
+	mov al, 0x20
+    out 0x20, al
+	pop cx
+	pop bx
+    pop di
+    pop bx
+    pop ax
+	
+    iret
+
+PrintWord:
+    push bp
+    mov bp, sp
+    push ax
+    push cx
+    push di
+    push si
+    push es
+    mov ax, 0xb800
+    mov es, ax
+    mov al, 80
+    mul byte [bp+10]     
+    add ax, word [bp+12]
+    shl ax, 1
+    mov di, ax
+    mov cx, word [bp+6]
+    mov si, word [bp+4]
+    mov ah, byte [bp+8]
+
+PrintWordLoop:
+    mov al,[si]
+    inc	si
+    stosw                
+    loop PrintWordLoop
+    pop es
+    pop si
+    pop di
+    pop cx
+    pop ax
+    pop bp
+    ret 10
+	
+clrscr:
+    pusha
+
+    mov ax, 0xb800
+    mov es, ax
+    xor di, di
+    mov ax, 0x7020
+    mov cx, 4000
+    cld
+    rep stosw
+	popa
+    ret
+	
+	; ===================================================
+Print_Start_Screen:
+    push bp
+    mov bp, sp
+    push ax
+    push cx
+    push di
+    push si
+    push es
+    mov ax, 0xb800
+    mov es, ax
+    mov al, 80
+    mul byte [bp+8]     
+    add ax, word [bp+10]
+    shl ax, 1
+    mov di, ax
+    mov si, word [bp+4]
+    mov ah, byte [bp+6]
+
+Print_Start_ScreenLoop:
+    cmp byte[si],0
+    je Terminate_Start_Screen
+    mov al,[si]
+    inc	si
+    stosw                
+    jmp Print_Start_ScreenLoop
+	
+Terminate_Start_Screen:
+    pop es
+    pop si
+    pop di
+    pop cx
+    pop ax
+    pop bp
+    ret 8
+
+; =====================================================================
+
+Top_Boundary:
+    push es
+    push di
+    push ax
+    push cx
+    push bx
+    mov ax, 0xb800
+    mov es, ax
+    xor di, di
+    mov di, 816
+    mov word[es:di], 0x70C9 
+
+    mov cx, 53 
+    add di, 2
+Top_Boundary_Line:
+    mov word[es:di], 0x70CD 
+    add di, 2
+    dec cx
+    jnz Top_Boundary_Line
+
+    mov word[es:di], 0x70BB 
+
+    mov cx, 8
+    mov di, 828
+
+split_small_boxes:
+    mov word[es:di], 0x70D1  
+    add di, 12
+    dec cx
+    jnz split_small_boxes
+
+    mov cx, 2
+    mov di, 852
+
+table_box1:
+    mov word[es:di], 0x70CB  
+    add di, 36
+    dec cx
+    jnz table_box1
+
+    pop bx
+    pop cx
+    pop ax
+    pop di
+    pop es
+    ret
+
+second_box:
+    push es
+    push di
+    push ax
+    push cx
+    push si
+	
+	mov si,di
+
+    mov ax, 0xb800
+    mov es, ax
+    mov cx, 10
+second_box_horizontal_loop1:
+    mov word[es:di], 0x70B3 
+    add di, 12
+    dec cx
+    jnz second_box_horizontal_loop1
+
+
+    mov cx, 2
+	mov di,si
+    add di,36
+    
+second_box_horizontal_loop2:
+    mov word[es:di], 0x70BA  
+    add di, 36
+    dec cx
+    jnz second_box_horizontal_loop2
+
+    pop si
+    pop cx
+    pop ax
+    pop di
+    pop es
+    ret
+
+
+second_box_horizontal_line2:
+    push es
+    push di
+    push ax
+    push cx
+    push si
+	
+	mov si,di
+
+    mov ax, 0xb800
+    mov es, ax
+	
+	
+	 mov word[es:di], 0x70C7
+
+    mov cx, 53 
+    add di, 2
+second_box_horizontal_line2_loop1:
+    mov word[es:di], 0x70C4 
+    add di, 2
+    dec cx
+    jnz second_box_horizontal_line2_loop1
+	mov word[es:di], 0x70B6
+	
+	mov di,si
+	mov cx, 8
+    add di,12
+
+second_box_horizontal_line2_loop2:
+    mov word[es:di], 0x70C5 
+    add di, 12
+    dec cx
+    jnz second_box_horizontal_line2_loop2
+	
+	mov di,si
+	add di,36
+	mov cx,2
+	
+	second_box_horizontal_line2_loop3:
+	mov word[es:di], 0x70D7 
+    add di, 36
+    dec cx
+    jnz second_box_horizontal_line2_loop3
+	
+	
+	pop si
+    pop cx
+    pop ax
+    pop di
+    pop es
+    ret
+
+
+split_big_box:
+   push es
+    push di
+    push ax
+    push cx
+    push si
+	
+	mov si,di
+
+    mov ax, 0xb800
+    mov es, ax
+	
+	
+	mov word[es:di], 0x70CC
+	
+	 mov cx, 53 
+    add di, 2
+split_big_box_l1:
+    mov word[es:di], 0x70CD
+    add di, 2
+    dec cx
+    jnz split_big_box_l1
+	
+	mov word[es:di], 0x70B9
+	mov di,si
+	mov cx, 8
+    add di, 12
+ 
+split_big_box_l2:
+    mov word[es:di], 0x70D8  
+    add di, 12
+    dec cx
+    jnz split_big_box_l2
+	
+	mov di,si
+    mov cx, 2
+    add di, 36
+
+split_big_box_l3:
+    mov word[es:di], 0x70CE  
+    add di, 36
+    dec cx
+    jnz split_big_box_l3
+
+    pop si
+    pop cx
+    pop ax
+    pop di
+    pop es
+    ret
+
+scrollup:
+
+	push ax
+	push bx
+	push cx
+	push dx
+	push di
+	push si
+	push ds
+	cmp byte[scrolling_flag],0
+	je terminate_scrollup
+	mov ax, 0xB800
+	mov ds,ax
+	mov ax, 0xB800
+	mov es,ax
+	mov di,0
+	mov si,4000
+	mov cx,2000
+	
+	scrollup_l1:
+		mov ax, [es:di]
+		mov dx,[ds:si]
+		mov [es:di],dx
+		mov [ds:si],ax
+		add di,2
+		add si,2
+		dec cx
+		jnz scrollup_l1
+	
+	terminate_scrollup:
+	pop ds
+	pop si
+	pop di
+	pop dx
+	pop cx
+	pop bx
+	pop ax	
+	ret
+	
+
+scrolldown:
+   
+	push ax
+	push bx
+	push cx
+	push dx
+	push di
+	push si
+	push ds
+	cmp byte[scrolling_flag],1
+	je terminate_scrolldown
+	
+	mov ax, 0xB800
+	mov ds,ax
+	mov ax, 0xB800
+	mov es,ax
+	mov di,0
+	mov si,4000
+	mov cx,2000
+
+	scrolldown_l1:
+		mov ax, [es:di]
+		mov dx,[ds:si]
+		mov [es:di],dx
+		mov [ds:si],ax
+		add di,2
+		add si,2
+		dec cx
+		jnz scrolldown_l1
+	
+
+	terminate_scrolldown:
+
+	
+	pop ds
+	pop si
+	pop di
+	pop dx
+	pop cx
+	pop bx
+	pop ax	
+	ret
+	
+Bottom_Boundary:
+
+    push es
+    push di
+    push ax
+    push cx
+    push si
+	
+	mov si,di
+    mov ax, 0xb800
+    mov es, ax
+	
+	mov word[es:di], 0x70C8 
+	add di,2	
+	mov cx, 53 
+		
+	
+Bottom_Boundary_l1:
+
+    mov word[es:di], 0x70CD ; = this symbol
+    add di, 2
+    dec cx
+    jnz Bottom_Boundary_l1
+	mov word[es:di], 0x70BC 
+	
+	mov di,si
+	mov cx, 8
+	add di,12
+
+
+Bottom_Boundary_l2:
+    mov word[es:di], 0x70CF
+    add di, 12
+    dec cx
+    jnz Bottom_Boundary_l2
+	
+	mov di,si
+	mov cx, 2
+	add di,36
+	
+Bottom_Boundary_l3:
+    mov word[es:di], 0x70CA
+    add di, 36
+    dec cx
+    jnz Bottom_Boundary_l3
+	
+    pop si
+    pop cx
+    pop ax
+    pop di
+    pop es
+    ret
+	
+; ====================================================================
+Numbers_Printing:
+    push es
+    push ax
+    push si
+    push cx
+    push bx
+    mov ax,0xb800
+    mov es,ax
+  
+    mov di,342
+    
+    mov ah,0x76
+    mov al,0x31
+    mov cx,81
+    xor bx,bx
+  
+  Numbers_Printing_l1:
+    mov [es:di],ax
+    inc bx
+    cmp bx,9
+    jz label1
+    add di,12
+    
+	jmp terminate_numbers_printing
+
+label1:
+      mov al,0x30
+      add di,544
+      xor bx,bx
+    
+terminate_numbers_printing:
+    inc al
+    loop Numbers_Printing_l1
+    pop bx
+    pop cx
+    pop si
+    pop ax
+    pop es
+    ret
+
+; ======================================================
+ PrintNum:
+	 push cx
+	 push bp
+	 mov bp,sp
+	 mov ax,0xB800
+	 mov es,ax
+	 mov di,[bp+6]  
+	 add di,2
+	 mov cx,[size]
+	 xor ax,ax
+	 mov ah,0x70
+	 mov bx,[bp+8]
+	 
+	l1_num:
+	 mov al, [bx]
+	 add al,0x30
+	 mov dx, [bx]
+	 cmp dx, 0
+	 jne skip
+	 
+	 mov dh, 0x70
+	 mov dl , 0x20
+	 mov word[es:di],dx
+	 add di,12
+	 jmp increment
+
+ skip:
+	mov word[es:di],ax
+	add di,12
+ 
+ increment:
+
+	add bx,2
+	dec cx
+	jne l1_num
+	pop bp
+	pop cx
+	ret
+	
+; ============================================================================
+	Numbers_Input:
+	push ax
+	push bx
+	push cx
+	push di
+	push es
+	push si
+	mov di,1140  
+	mov bx,[arr]
+	mov cx,9
+	
+number_input_l1:
+	push bx
+	push di
+	call PrintNum
+	pop di
+	pop bx
+	add di,640
+	add bx,18
+	dec cx
+	jne number_input_l1
+	
+	pop si
+	pop es
+	pop di
+	pop cx	
+	pop bx
+	pop ax
+	ret
+
+
+; ==================================================================
+startScreen:
+	pusha
+    call clrscr  
+	
+    push 18
+	push 1
+	push 0x0F
+
+	push line
+	call Print_Start_Screen
+	
+	push 28
+	push 2
+	push 0x0B
+	push m1
+	call Print_Start_Screen
+	push 18
+	push 3
+	push 0x0F
+	push line
+	call Print_Start_Screen
+	
+	push 14
+	push 5
+	push 0x0b
+	push m2
+	call Print_Start_Screen
+	
+	push 5
+	push 8
+	push 0x0b
+	push m3
+	call Print_Start_Screen
+	
+	push 2
+	push 10
+	push 0x0A
+	push m4
+	call Print_Start_Screen
+	
+	push 2
+	push 11
+	push 0x0A
+	push m5
+	call Print_Start_Screen
+	
+	
+	push 22
+	push 14
+	push 0x0b
+	push m6
+	call Print_Start_Screen
+		
+    push 18
+	push 16
+	push 0x0F
+
+	push line
+	call Print_Start_Screen
+	
+	push 22
+	push 17
+	push 0x0b
+	push m7
+	call Print_Start_Screen
+	
+	
+	push 18
+	push 18
+	push 0x0F
+
+	push line
+	call Print_Start_Screen
+	
+	popa
+	ret
+	
+; ====================================================================================	
+; End Screen in case of Loss
+clrscr_for_end_screen:
+    push ax
+    push es
+    push di
+    push cx
+    mov ax, 0xb800      
+    mov es, ax
+    mov cx, 4000
+    xor di, di           
+    mov al, 0x20         
+    mov ah, 0x07       
+    rep stosw           
+    pop cx
+    pop di
+    pop es
+    pop ax
+    ret       
+
+Print_Word_for_end_screen:
+    push bp
+    mov bp, sp
+    push ax
+    push cx
+    push di
+    push si
+    push es
+    mov ax, 0xb800
+    mov es, ax
+    mov al, 80
+    mul byte [bp+8]     
+    add ax, word [bp+10]
+    shl ax, 1
+    mov di, ax
+    mov si, word [bp+4]
+    mov ah, byte [bp+6]
+l1_Print_Word_for_end_screen:
+     cmp byte [si], 0
+     je terminate_print_word_for_end_screen
+     mov al, [si]
+     inc si
+     stosw                
+    jmp l1_Print_Word_for_end_screen
+
+terminate_print_word_for_end_screen:
+    pop es
+    pop si
+    pop di
+    pop cx
+    pop ax
+    pop bp
+    ret 10
+
+
+;=================================================================================
+; End Screen in Case of Win
+
+
+print_word_for_end_screen_1:
+    push bp
+    mov bp, sp
+    push ax
+    push cx
+    push di
+    push si
+    push es
+    mov ax, 0xb800
+    mov es, ax
+    mov al, 80
+    mul byte [bp+8]     
+    add ax, word [bp+10]
+    shl ax, 1
+    mov di, ax
+    mov si, word [bp+4]
+    mov ah, byte [bp+6]
+
+l1_print_word_for_end_screen_1:
+     cmp byte [si], 0
+     je terminate_end_screen_1
+     mov al, [si]
+     inc si
+     stosw                
+    jmp l1_print_word_for_end_screen_1
+
+terminate_end_screen_1:
+    pop es
+    pop si
+    pop di
+    pop cx
+    pop ax
+    pop bp
+    ret 10
+
+
+
+; ===========================================================
+End_Screen:
+	pusha
+    call function_for_unhooking_timer
+    call clrscr_for_end_screen  
+	
+	cmp byte[Resultflag],1
+	jne game_end
+	
+     push 18
+     push 4
+     push 0x0F
+     push line
+     call Print_Word_for_end_screen
+     
+     push 26
+     push 6
+     push 0x03
+     push m1_end
+     call Print_Word_for_end_screen
+	 push 18
+     push 8
+     push 0x0F
+     push line
+     call Print_Word_for_end_screen
+	
+     push 13
+     push 12
+     push 0x0A
+     push m2_end
+     call Print_Word_for_end_screen
+    
+     push 13
+     push 14
+     push 0x0A
+     push m3_end
+     call Print_Word_for_end_screen
+	
+	jmp terminate_game
+	
+; ===================================================================
+	
+	game_end:
+	push 18
+    push 0
+    push 0x0F
+    push line
+    call print_word_for_end_screen_1
+
+    push 23
+    push 2
+    push 0x03
+    push m1_end1
+    call print_word_for_end_screen_1
+	
+	push 18
+    push 4
+    push 0x0F
+    push line
+    call print_word_for_end_screen_1
+	
+    push 20
+    push 6
+    push 0x0A
+    push m2_end1
+    call print_word_for_end_screen_1
+    
+    push 20
+    push 8
+    push 0x0A
+    push m3_end1
+    call print_word_for_end_screen_1
+    
+    push 28
+    push 10
+    push 0x09
+    push mistake_msg
+    call print_word_for_end_screen_1
+    
+    push 18
+    push 16
+    push 0x0f
+    push line
+    call print_word_for_end_screen_1
+    
+    push 20
+    push 18
+    push 0x0D
+    push m4_end1
+    call print_word_for_end_screen_1
+    
+    push 26
+    push 20
+    push 0x0D
+    push m5_end1
+    call print_word_for_end_screen_1
+
+    push 18
+    push 22
+    push 0x0F
+    push line
+    call print_word_for_end_screen_1
+	
+	terminate_game:
+	popa
+	ret
+	
+	
+;==================================================================
+	
+function_for_hooking_timer:
+	
+	pusha
+    xor ax, ax
+    mov es, ax
+    mov ax, [es:8*4]
+    mov [oldisr], ax
+    mov ax, [es:8*4+2]    
+    mov [oldisr+2], ax
+    cli                    
+    mov word [es:8*4], timer_with_minutes
+    mov [es:8*4+2], cs
+    sti
+	
+	popa
+    ret
+	
+	
+function_for_unhooking_timer:
+   
+   xor ax, ax
+    mov es, ax
+    cli                 
+    mov ax, [oldisr]       
+    mov [es:8*4], ax
+    mov ax, [oldisr+2]     
+    mov [es:8*4+2], ax
+    sti
+   
+    ret
+	
+GameScreen:
+
+	push ax
+	push bx
+	push cx
+	push di
+	push es
+
+
+	call clrscr
+	call Fill_Array
+
+	push 35
+	push 0
+	push 0x71
+	push 6
+	push N
+	call PrintWord
+
+	push 66
+	push 4
+	push 0x71
+	push 7
+	push T
+	call PrintWord
+
+	call Top_Boundary
+	mov di, 176
+	add di,800
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box_horizontal_line2
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box_horizontal_line2
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call split_big_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box_horizontal_line2
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box_horizontal_line2
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call split_big_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box_horizontal_line2
+	add di,160
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box_horizontal_line2
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call second_box
+	add di,160
+
+	call Bottom_Boundary
+
+	call Numbers_Input
+	call Print_Notes
+	call Print_Inner_Boxes_Nums
+	call Information 
+			
+	pop es
+	pop di
+	pop cx	
+	pop bx
+	pop ax
+	ret	
+	
+; ===============================================================
+Print_Inner_Boxes_Nums:
+	push ax
+	push bx
+	push cx
+	push di
+	push es
+	push si
+	  
+	mov bx,0
+	mov cx,3
+	mov di, 1726
+	l1_for_printing_inner_boxes:
+	   push bx
+	   push di
+       call Print_Box
+	   pop di
+	  pop bx
+	  add di , 12
+	  add bx,2
+	  dec cx
+	  jne l1_for_printing_inner_boxes
+	  
+	  mov di,2366
+	  mov cx,3
+	
+	l2_for_printing_inner_boxes:
+	   push bx
+	   push di
+       call Print_Box
+	   pop di
+	   pop bx
+	   add di , 12
+	   add bx,2
+	   dec cx
+	   jne l2_for_printing_inner_boxes
+	  
+		mov di,3006
+		mov cx,3
+	
+	l3_for_printing_inner_boxes:
+	   push bx
+	   push di
+       call Print_Box
+	   pop di
+	   pop bx
+	   add di , 12
+	   add bx,2
+	   dec cx
+	   jne l3_for_printing_inner_boxes
+	  
+	  
+	pop si
+	pop es
+	pop di
+	pop cx	
+	pop bx
+	pop ax
+	ret
+
+; ==================================================================
+
+Print_Box:
+	push bp
+	mov bp,sp
+	mov di , [bp+4]
+    mov ax, 0xB800
+    mov es, ax
+    push cx
+	mov word [es:di], 0x70DA 
+    add di, 2
+	mov cx, 3
+	
+	l1_for_print_box:
+		mov word [es:di], 0x70C4 
+		add di, 2
+		dec cx
+		jnz l1_for_print_box
+	
+	mov word [es:di], 0x70BF 
+    mov di,[bp+4] 
+	add di,160  
+    mov word [es:di], 0x70B3 
+    add di, 2
+  
+	xor ax,ax
+	mov ah, 0x70 
+	mov al,[nums+bx]
+	add ax,0x30
+    mov word[es:di], ax  
+	add di,2
+	mov al,[colon]
+	mov [es:di], ax 
+	add di,2
+	mov al,[numCounter+bx]
+	add al,0x30	
+	mov word [es:di],ax 
+	add di,2
+    
+	mov word [es:di], 0x70B3
+    add di, 152
+   
+    mov word [es:di], 0x70C0 
+    add di, 2
+    mov cx, 3
+	
+	l2_for_print_box:
+		mov word [es:di], 0x70C4 
+		add di, 2
+		dec cx
+		jnz l2_for_print_box
+	
+	mov word [es:di], 0x70D9   
+    pop cx
+	pop bp
+    ret 
+
+; ===============================================================================
+
+Decrement_Number_Card_Count:
+	push bp
+	mov bp,sp
+	push ax
+	push bx
+	push cx
+	push dx 
+	push si
+	push di
+	mov bx,0
+	mov ax,[bp+4]
+
+ l1_for_decerement_card_count:
+	cmp [nums+bx],ax
+	jne l2_for_decrement_card_count
+	cmp word[numCounter+bx],0
+	je terminate_decrement_number_card_count
+	sub word[numCounter+bx],1
+	
+	l2_for_decrement_card_count:
+		add bx,2
+		cmp bx,18
+		jne l1_for_decerement_card_count
+
+
+terminate_decrement_number_card_count:
+	pop di
+	pop si
+	pop dx
+	pop cx
+	pop bx
+	pop ax
+	pop bp
+	ret 2
+	
+	
+; ==================================================================
+
+	
+Input_Number:
+	push bp
+	mov bp,sp
+	push ax
+	push bx
+	push cx
+	push dx 
+	push si
+	push di
+ 
+	; 0 means a number is present already in that box
+	mov di,[arr]
+	cmp word[di+bx],0
+	jne terminate_Input_Number
+
+	mov dl,[bp+4]
+	sub dl,0x30
+	mov dh,0
+	mov di,[Solution]
+	cmp [di+bx],dx
+	jne decrement_life
+	
+
+	push si
+	call clrNotes
+	
+	mov di,[arr]
+	mov [di+bx],dx
+	mov dl,[bp+4]
+	mov dh,0x70
+	mov ax,0xb800
+	mov es,ax
+	mov [es:si+2],dx
+	
+
+	
+	add byte[Score_Counter],1
+	xor ax,ax
+	mov al,dl
+	sub al,0x030
+	push ax
+	call Decrement_Number_Card_Count 
+	jmp func1
+
+	decrement_life:
+		sub byte[Mistakes_Counter],1
+		jnz func1
+		mov byte[Resultflag],0
+		mov byte[game_run_flag],0
+	
+	 func1:
+		cmp byte[scrolling_flag],1 
+		jne func2
+		call clrCursor
+		call scrollup
+		call Information
+		mov byte[scrolling_flag],0
+		call clrCursor
+		call scrolldown
+		mov byte[scrolling_flag],1
+		call Information
+		jmp terminate_Input_Number
+	 
+	func2:
+		call Information
+		call Print_Inner_Boxes_Nums
+		push word 0
+		push bx
+		call Row_Completion_Flag
+		push bx
+		call Column_Completion_Flag
+		pop ax
+		cmp ax,1
+		jne terminate_Input_Number
+		call Sound
+	
+	
+	terminate_Input_Number:
+		pop di
+		pop si
+		pop dx
+		pop cx
+		pop bx
+		pop ax
+		pop bp
+		ret 2
+		
+; ==================================================================
+	
+ Win_Condition_Flag:
+		push ax
+		push bx
+		push cx
+		push dx
+		push si
+		push di
+		push ds
+		push es
+		
+		mov bx,[arr]
+		mov cx,81
+		
+		wind_condition_l1:
+			cmp word[bx],0
+			je terminate_win_condition_flag
+			add bx,2
+			loop wind_condition_l1
+		
+		mov byte[Resultflag],1
+		mov byte[game_run_flag],0
+		
+	terminate_win_condition_flag:
+		pop es
+		pop ds
+		pop di
+		pop si
+		pop dx
+		pop cx
+		pop bx
+		pop ax
+		ret
+	
+	
+; ======================================================================
+	
+Information:
+	push bx
+	push si
+	push di
+	
+	cmp byte[scrolling_flag],1
+	je Skip_Information
+	mov ax ,0xB800
+	mov es,ax
+	 mov di,162
+	 mov si, di 
+
+	mov di,si
+	mov di,700
+	mov si, di 
+	mov bx, L
+	mov cx,10
+	mov ah,0x74
+	
+	Mistake:
+	mov al,[bx]
+	mov [es:di],ax
+	add di,2
+	add bx,1
+	dec cx
+	jne Mistake
+	mov al,[Mistakes_Counter]
+	add al,0x30
+	mov ah,0x74
+	mov [es:di],ax
+	
+	
+	mov di,640
+	mov si, di ; saving di
+	mov bx, Score
+	mov cx,6
+	mov ah,0x7A
+
+Printing_Score:
+	mov al,[bx]
+	mov [es:di],ax
+	add di,2
+	add bx,1
+	dec cx
+	jne Printing_Score
+	
+	xor ax,ax
+	mov ax, [Score_Counter] 
+	mov bx, 10 
+	mov cx, 0 
+	
+	nextdigit: mov dx, 0 
+	div bx 
+	add dl, 0x30 
+	push dx 
+	inc cx 
+	cmp ax, 0 
+	jnz nextdigit 
+
+
+nextpos: pop dx
+mov dh, 0x7A 
+mov [es:di], dx 
+add di, 2 
+loop nextpos
+call Print_Inner_Boxes_Nums
+
+Skip_Information:
+    pop di
+	pop si
+	pop bx
+	ret
+
+; =====================================================================
+notes_insertion:
+	
+	push ax
+	push bx
+	push cx
+	push dx 
+	push si
+	push di
+	
+	call clrCursor
+	mov di,[arr]
+	cmp word[di+bx],0  
+	jne terminate_notes_insertion
+	  
+	notes_insertion_l1:
+		mov ah,0
+		int 0x16
+	
+		cmp al,'x'
+		je terminate_notes_insertion
+		cmp al,0x31
+		jl not_num_value_for_notes
+		cmp al,0x39
+		jg not_num_value_for_notes
+	
+		xor dx,dx
+		mov dl,al
+		push dx
+		call input_notes_from_user
+		
+	not_num_value_for_notes:
+		jmp notes_insertion_l1
+			
+	
+	terminate_notes_insertion:
+		push si
+		call Cursor
+		pop di
+		pop si
+		pop dx
+		pop cx
+		pop bx
+		pop ax
+		ret
+		
+; ================================================================
+			
+input_notes_from_user:
+		push bp
+		mov bp,sp
+		sub sp,2
+		push ax
+		push bx
+		push cx
+		push dx 
+		push si
+		push di
+    
+	    xor dx,dx
+		mov dx,[bp+4]
+		
+		add si,2
+		xor ax,ax
+	    mov ax,0xb800
+	    mov es,ax
+		
+		mov cx,81
+		mov di,0
+		input_notes_from_user_l1:
+			cmp si,[box1+di]
+			je terminate_input_notes_loop_from_user
+		
+			add di,4
+			dec cx
+			jnz input_notes_from_user_l1
+	
+		jmp terminate_input_notes_from_user
+	   
+	   
+	terminate_input_notes_loop_from_user:
+		mov cx,9
+		mov bx,[box1+di+2]
+		mov [bp-2],bx
+	
+	input_notes_from_user_l2:
+		cmp word[NotesArr+bx],dx
+		je terminate_input_notes_from_user
+		add bx,2
+		dec cx 
+		jnz input_notes_from_user_l2
+		
+		xor dx,dx
+		mov dx,[bp+4]
+		
+		cmp dx,31h
+		jne notes_position_1_flag
+		mov di,si
+		sub di,164 
+		mov ax,word[es:di]
+		cmp al,0x20                 
+		je isValid_Insertion
+	
+	notes_position_1_flag: 
+	;[1][1]
+		cmp dx,32h
+		jne notes_position_2_flag
+		mov di,si
+		sub di,160
+		mov ax,word[es:di]
+		cmp al,0x20       
+		je isValid_Insertion
+	
+	notes_position_2_flag:
+	;[1][2]
+		cmp dx,33h
+		jne notes_position_3_flag
+		mov di,si
+		sub di,160
+		add di,4
+		mov ax,word[es:di] 
+		cmp al,0x20     
+		je isValid_Insertion
+	
+	notes_position_3_flag:
+	;[1][3]
+		cmp dx,34h
+		jne notes_position_4_flag
+		mov di,si
+		sub di,4                   
+		mov ax,word[es:di] 
+		cmp al,0x20     
+		je isValid_Insertion
+	
+	notes_position_4_flag:
+	;[2][1]
+		cmp dx,35h
+		jne notes_position_5_flag
+		 mov di,si 
+		mov ax,word[es:di] 
+		cmp al,0x20     
+		je isValid_Insertion
+	
+	
+	notes_position_5_flag:
+	;[2][2]
+		cmp dx,36h
+		jne notes_position_6_flag
+		 mov di,si
+		add di,4                   
+		mov ax,word[es:di] 
+		cmp al,0x20     
+		je isValid_Insertion
+	
+	notes_position_6_flag:
+	;[2][3]
+		cmp dx,37h
+		jne notes_position_7_flag
+		 mov di,si
+		add di,160 
+		  sub di,4
+		mov ax,word[es:di] 
+		cmp al,0x20     
+		je isValid_Insertion
+	
+	notes_position_7_flag:
+	;[3][1]
+		cmp dx,38h
+		jne notes_position_8_flag
+		mov di,si
+		add di,160 
+		mov ax,word[es:di] 
+		cmp al,0x20     
+		je isValid_Insertion
+	
+	notes_position_8_flag:
+	;[3][2]
+		mov di,si
+		add di,164
+		mov ax,word[es:di] 
+		;cmp al, 0x20
+		jmp isValid_Insertion
+	
+	
+	jmp terminate_input_notes_from_user
+	
+	isValid_Insertion:
+		xor dx,dx
+		mov dx,[bp+4]
+		mov cx,9
+		mov bx,[bp-2]
+	
+	input_notes_from_user_l3:
+	
+		cmp word[NotesArr+bx],0
+		jne jump_next_for_insertion
+		mov word[NotesArr+bx],dx
+	 
+	jmp terminate_l3
+		jump_next_for_insertion:
+		add bx,2
+		dec cx 
+		jnz input_notes_from_user_l3
+	
+	terminate_l3:
+		mov dh,0x73
+		mov word[es:di],dx
+	
+	terminate_input_notes_from_user:
+		pop di
+		pop si
+		pop dx
+		pop cx
+		pop bx
+		pop ax
+		mov sp,bp
+		pop bp
+		ret 2
+			
+	
+; ===============================================================
+start:
+	call clrscr
+    call startScreen
+ 	
+	mov ah,0
+	int 0x16
+	call function_for_hooking_timer
+	call GameScreen
+	push word 1140
+	call Cursor
+	
+	mov si,1140
+	mov bx,0  
+	call Save_Current_State
+	
+	Game_Loop:
+	
+		cmp byte[game_run_flag],1
+		je Game
+		call function_for_unhooking_timer
+		call End_Screen
+		jmp Game_Over
+		
+		Game: 
+			mov ah,0
+			int 0x16
+			cmp al,'z'
+			jne Dont_Get_Old_Screen
+			call Get_Old_Screen
+			jmp next_move		
+		
+		l1_Game:
+			jmp skip_move
+			Dont_Get_Old_Screen:
+			cmp al,'i'
+			je notess 
+			cmp al,0x31
+			jl is_not_num
+			cmp al,0x39
+			jg is_not_num
+			call Save_Current_State
+			xor dx,dx
+			mov dl,al
+			push dx
+			call Input_Number
+			cmp byte[scrolling_flag],1
+			je skip_move
+		
+		
+		is_not_num:
+			xor dx,dx
+			mov dl,al
+			push dx
+			call Move_Cursor		
+			cmp ah,0x50
+			jne  move_skip_label
+			cmp byte[scrolling_flag],1
+			je move_skip_label
+			call clrCursor
+			call scrolldown
+			mov byte[scrolling_flag],1
+			push word 340
+			call Cursor
+			mov si,340
+			mov bx,90
+			call Information
+			call Print_Inner_Boxes_Nums
+			jmp skip_move
+		
+		move_skip_label:
+			cmp ah,0x48
+			jne skip_move
+			cmp byte[scrolling_flag],0
+			je skip_move
+			call clrCursor
+			call scrollup 
+			mov byte[scrolling_flag],0
+			push word 1140
+			call Cursor
+			mov si,1140
+			mov bx,0			
+		
+	skip_move:
+		jmp next_move
+		 
+    notess:
+		call Save_Current_State
+		call notes_insertion
+		
+	next_move:
+		call Win_Condition_Flag
+		jmp Game_Loop
+ 
+
+Game_Over:
+	mov ax, 0x4c00
+	int 0x21
